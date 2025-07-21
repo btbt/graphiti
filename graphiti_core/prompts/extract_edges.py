@@ -104,6 +104,18 @@ You may use information from the PREVIOUS MESSAGES only to disambiguate referenc
 
 {context['custom_prompt']}
 
+# TASK ENTITY CONNECTION RULES
+
+When extracting edges involving Task entities, ensure tasks are connected to ALL their relevant people and objects:
+- Tasks MUST connect to the person performing them (usually the speaker/message author)  
+- Tasks MUST connect to every person explicitly mentioned in the task description
+  * "call Sarah" → task connects to Sarah
+  * "text John about property" → task connects to John
+  * "meet with Bob and Alice" → task connects to Bob AND Alice
+- Tasks MUST connect to properties, locations, or objects mentioned in the task context
+- Use RELATES_TO as the relationship type for ALL task connections
+- Prioritize extracting Task-Person and Task-Property relationships - these are critical connections
+
 # EXTRACTION RULES
 
 1. Only emit facts where both the subject and object match IDs in ENTITIES.

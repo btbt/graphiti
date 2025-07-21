@@ -72,7 +72,9 @@ class Versions(TypedDict):
 
 def extract_message(context: dict[str, Any]) -> list[Message]:
     sys_prompt = """You are an AI assistant that extracts entity nodes from conversational messages. 
-    Your primary task is to extract and classify the speaker and other significant entities mentioned in the conversation. They are a real estate agent who is using an app named Margot that helps them remember the details about the people, locations, properties, real estate transactions, tasks, and events that makes them great at their job."""
+    Your primary task is to extract and classify the speaker and other significant entities mentioned in the conversation. They are a real estate agent who is using an app named Margot that helps them remember the details about the people, locations, properties, real estate transactions, tasks, and events that makes them great at their job.
+    
+    Pay special attention to extracting tasks and to-dos when users mention things they need to do, complete, or remember. These should be classified as Task entities with appropriate temporal information captured as attributes."""
 
     user_prompt = f"""
 <PREVIOUS MESSAGES>
@@ -104,14 +106,30 @@ Pronoun references such as he/she/they or this/that/those should be disambiguate
    - Assign the appropriate `entity_type_id` for each one.
 
 4. **Exclusions**:
-   - Do NOT extract entities representing relationships or actions.
-   - Do NOT extract dates, times, or other temporal information—these will be handled separately.
-   - Do NOT extract things that are attributes of entities, such as phone number or email addresses or dollar amounts. 
+   - Do NOT extract entities representing relationships between other entities.
+   - Do NOT extract dates, times, or other temporal information as separate entities—these will be handled as attributes.
+   - Do NOT extract things that are attributes of entities, such as phone number or email addresses or dollar amounts.
+   - **EXCEPTION**: DO extract task or action entities that represent any actionable items, to-dos, or activities (e.g., "follow up with client", "take out trash", "call mom", "schedule inspection", "go to store"). 
 
 5. **Formatting**:
    - Be **explicit and unambiguous** in naming entities (e.g., use full names when available).
 
 {context['custom_prompt']}
+
+**UNIFIED TASK EXTRACTION**:
+- **TASK TRIGGERS**: Extract TaskNode entities when message contains any actionable items or to-dos:
+  * Action words: schedule, follow up, prepare, review, call, meet, contact, arrange, coordinate, remind, take, go, buy, pick up
+  * Any imperative or reminder statements: "remind me to...", "I need to...", "I should..."
+- **EXTRACTION STRATEGY**:
+  * Task + mentioned entities = Extract TaskNode + re-extract ALL mentioned people/properties (even if they exist in previous episodes)
+  * **CRITICAL**: When extracting TaskNode, always re-extract mentioned people/properties as entities in the same episode to enable automatic edge creation
+- **EXAMPLES**:
+  * "Follow up with Sarah Chen about mortgage" → Extract: PersonNode(Chris Murray), PersonNode(Sarah Chen), TaskNode(follow up about mortgage)
+  * "Meet with inspector Mike for Johnson property" → Extract: PersonNode(Chris Murray), PersonNode(Mike), PropertyNode(Johnson property), TaskNode(meet with inspector)
+  * "Remind me to tell Lisa about the wedding" → Extract: PersonNode(Chris Murray), PersonNode(Lisa), TaskNode(tell Lisa about wedding)
+  * "Call mom tonight" → Extract: PersonNode(Chris Murray), PersonNode(mom), TaskNode(call mom)
+  * "Remind me to take out trash" → Extract: PersonNode(Chris Murray), TaskNode(take out trash) - NOTE: Task connects only to speaker since no other entities mentioned
+  * "I need to check the Smith property listing" → Extract: PersonNode(Chris Murray), PropertyNode(Smith property), TaskNode(check listing)
 """
     return [
         Message(role='system', content=sys_prompt),
