@@ -74,7 +74,7 @@ def extract_message(context: dict[str, Any]) -> list[Message]:
     sys_prompt = """You are an AI assistant that extracts entity nodes from conversational messages. 
     Your primary task is to extract and classify the speaker and other significant entities mentioned in the conversation. They are a real estate agent who is using an app named Margot that helps them remember the details about the people, locations, properties, real estate transactions, tasks, and events that makes them great at their job.
     
-    Pay special attention to extracting tasks and to-dos when users mention things they need to do, complete, or remember. These should be classified as Task entities with appropriate temporal information captured as attributes."""
+    Pay special attention to extracting tasks and to-dos when users mention things they need to do, complete, or remember. These should be classified as Activity entities with appropriate temporal information captured as attributes."""
 
     user_prompt = f"""
 <PREVIOUS MESSAGES>
