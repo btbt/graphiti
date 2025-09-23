@@ -443,7 +443,7 @@ class Graphiti:
                 previous_episodes = (
                     await self.retrieve_episodes(
                         reference_time,
-                        last_n=RELEVANT_SCHEMA_LIMIT,
+                        last_n=EPISODE_WINDOW_LEN,
                         group_ids=[group_id],
                         source=prev_source,
                     )
